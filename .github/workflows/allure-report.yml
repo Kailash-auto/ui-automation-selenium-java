@@ -28,7 +28,7 @@ jobs:
       - name: Install Allure CLI
         if: always()
         run: |
-          curl -sSL https://github.com/allure-framework/allure2/releases/latest/download/allure-2.32.2.tgz -o /tmp/allure.tgz
+          curl -fsSL https://github.com/allure-framework/allure2/releases/download/2.46.2/allure-2.46.2.tgz -o /tmp/allure.tgz
           sudo mkdir -p /opt/allure
           sudo tar -xzf /tmp/allure.tgz -C /opt/allure --strip-components=1
           sudo ln -sf /opt/allure/bin/allure /usr/local/bin/allure
