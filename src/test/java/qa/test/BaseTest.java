@@ -53,7 +53,7 @@ public class BaseTest {
         DRIVER.set(webDriver);
     }
 
-    @AfterMethod
+ /*   @AfterMethod
     public void tearDown(ITestResult result) throws IOException {
         WebDriver currentDriver = getDriver();
         try {
@@ -72,5 +72,11 @@ public class BaseTest {
             }
             DRIVER.remove();
         }
+    }*/
+
+    @AfterMethod
+    public void tearDown() throws IOException {
+        getDriver().quit();
     }
-}
+
+    }
