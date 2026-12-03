@@ -34,6 +34,18 @@ jobs:
           sudo ln -sf /opt/allure/bin/allure /usr/local/bin/allure
           allure --version
 
+      - name: Restore Allure history from gh-pages
+        if: always()
+        run: |
+          if [ -d "allure-results" ] && git ls-remote --exit-code --heads origin gh-pages >/dev/null 2>&1; then
+            mkdir -p /tmp/gh-pages-prev
+            git clone --depth=1 --branch gh-pages "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" /tmp/gh-pages-prev || true
+            if [ -d "/tmp/gh-pages-prev/latest/history" ]; then
+              mkdir -p allure-results/history
+              cp -r /tmp/gh-pages-prev/latest/history/* allure-results/history/
+            fi
+          fi
+
       - name: Generate Allure report
         if: always()
         run: |
