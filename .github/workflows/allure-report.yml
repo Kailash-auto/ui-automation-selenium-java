@@ -23,7 +23,7 @@ jobs:
           cache: maven
 
       - name: Run Maven tests
-        run: mvn clean test
+        run: mvn clean test -Dheadless=true
 
       - name: Generate Allure report
         if: always()
