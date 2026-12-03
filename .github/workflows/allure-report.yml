@@ -52,3 +52,9 @@ jobs:
           publish_dir: allure-report
           destination_dir: latest
           keep_files: true
+
+      - name: Add report link to job summary
+        if: always()
+        run: |
+          echo "### Allure Report" >> "$GITHUB_STEP_SUMMARY"
+          echo "[Open Latest Allure Report](https://kailash-auto.github.io/ui-automation-selenium-java/latest/)" >> "$GITHUB_STEP_SUMMARY"
