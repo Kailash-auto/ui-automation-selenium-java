@@ -1,4 +1,4 @@
-package qa.test;
+package qa.utils;
 
 import io.qameta.allure.Allure;
 import io.qameta.allure.AttachmentOptions;
@@ -8,6 +8,7 @@ import org.openqa.selenium.WebDriver;
 import org.testng.IInvokedMethod;
 import org.testng.IInvokedMethodListener;
 import org.testng.ITestResult;
+import qa.test.BaseTest;
 
 import java.io.ByteArrayInputStream;
 
@@ -19,13 +20,16 @@ public class ScreenshotListener implements IInvokedMethodListener {
             return;
         }
 
-        if (testResult.getStatus() == ITestResult.FAILURE && testResult.getInstance() instanceof BaseTest baseTest) {
+        int status = testResult.getStatus();
+        if ((status == ITestResult.SUCCESS || status == ITestResult.FAILURE)
+                && testResult.getInstance() instanceof BaseTest baseTest) {
             WebDriver driver = baseTest.getDriver();
             if (driver instanceof TakesScreenshot takesScreenshot) {
                 try {
+                    String label = (status == ITestResult.SUCCESS) ? "Passed Screenshot" : "Failure Screenshot";
                     byte[] bytes = takesScreenshot.getScreenshotAs(OutputType.BYTES);
                     Allure.attachment(
-                            "Failure Screenshot",
+                            label + " - " + testResult.getName(),
                             "image/jpeg",
                             new ByteArrayInputStream(bytes),
                             AttachmentOptions.withFileExtension("jpg")

@@ -2,8 +2,12 @@ package qa.testdata;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Properties;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public record LoginTestData(
         String scenario,
@@ -16,6 +20,16 @@ public record LoginTestData(
 
     private static String blankToNull(String value) {
         return (value == null || value.isBlank()) ? null : value.trim();
+    }
+
+    private static LoginTestData fromPrefix(Properties props, String prefix) {
+        return new LoginTestData(
+                props.getProperty(prefix + ".scenario"),
+                props.getProperty(prefix + ".username"),
+                props.getProperty(prefix + ".password"),
+                blankToNull(props.getProperty(prefix + ".expectedTitle")),
+                blankToNull(props.getProperty(prefix + ".expectedError"))
+        );
     }
 
     public static List<LoginTestData> loadDefault() {
@@ -38,23 +52,24 @@ public record LoginTestData(
                 throw new RuntimeException("Failed to load testdata/login.properties", e);
             }
 
-            LoginTestData valid = new LoginTestData(
-                    props.getProperty("valid.scenario"),
-                    props.getProperty("valid.username"),
-                    props.getProperty("valid.password"),
-                    blankToNull(props.getProperty("valid.expectedTitle")),
-                    blankToNull(props.getProperty("valid.expectedError"))
-            );
+            Set<String> prefixes = props.stringPropertyNames().stream()
+                    .filter(key -> key.endsWith(".scenario"))
+                    .map(key -> key.substring(0, key.indexOf(".scenario")))
+                    .collect(Collectors.toSet());
 
-            LoginTestData locked = new LoginTestData(
-                    props.getProperty("locked.scenario"),
-                    props.getProperty("locked.username"),
-                    props.getProperty("locked.password"),
-                    blankToNull(props.getProperty("locked.expectedTitle")),
-                    blankToNull(props.getProperty("locked.expectedError"))
-            );
+            List<String> orderedPrefixes = new ArrayList<>();
+            for (String preferred : List.of("valid", "locked", "invalid")) {
+                if (prefixes.remove(preferred)) {
+                    orderedPrefixes.add(preferred);
+                }
+            }
+            prefixes.stream().sorted(Comparator.naturalOrder()).forEach(orderedPrefixes::add);
 
-            cachedRecords = List.of(valid, locked);
+            List<LoginTestData> loaded = orderedPrefixes.stream()
+                    .map(prefix -> fromPrefix(props, prefix))
+                    .toList();
+
+            cachedRecords = List.copyOf(loaded);
             return cachedRecords;
         }
     }

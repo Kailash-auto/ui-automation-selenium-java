@@ -1,38 +1,52 @@
 package qa.test;
 
 import io.qameta.allure.Description;
+import io.qameta.allure.Feature;
 import io.qameta.allure.Severity;
 import io.qameta.allure.SeverityLevel;
-
-import org.testng.Assert;
+import io.qameta.allure.Story;
 import org.testng.annotations.Test;
 import qa.BusinessPage.LoginPage;
 import qa.config.ConfigReader;
+import qa.testdata.LoginError;
+import qa.testdata.LoginTestData;
+import qa.utils.AssertionHelper;
 
+@Feature("Authentication")
+@Story("Failure Screenshot Verification")
 public class FailureScreenshotTest extends BaseTest {
 
     @Test
     @Severity(SeverityLevel.NORMAL)
-    @Description("Intentionally fails after login to capture a screenshot on the inventory page")
+    @Description("Fails intentionally after login to verify failure screenshot capture on the target page")
     public void loginShouldFailOnWrongPageTitle() {
+        LoginTestData testData = LoginTestData.findScenario("Valid user login");
         LoginPage loginPage = new LoginPage(getDriver());
-        loginPage.openLoginPage(ConfigReader.getBaseUrl());
-        loginPage.loginAs("standard_user", "secret_sauce");
 
-        Assert.assertEquals(loginPage.getPageTitle(), "Dashboard");
+        loginPage.openLoginPage(ConfigReader.getBaseUrl());
+        loginPage.loginAs(testData.username(), testData.password());
+
+        AssertionHelper.assertEquals(
+                loginPage.getPageTitle(),
+                LoginError.INVALID_CREDENTIALS.message(),
+                testData.scenario()
+        );
     }
 
     @Test
     @Severity(SeverityLevel.MINOR)
-    @Description("Intentionally fails on error text to capture a screenshot on the login error banner")
+    @Description("Fails intentionally on error text to verify failure screenshot capture on the login error banner")
     public void lockedOutUserShouldFailOnWrongErrorText() {
+        LoginTestData testData = LoginTestData.findScenario("Locked out user login");
         LoginPage loginPage = new LoginPage(getDriver());
-        loginPage.openLoginPage(ConfigReader.getBaseUrl());
-        loginPage.loginAs("locked_out_user", "secret_sauce");
 
-        Assert.assertTrue(
-                loginPage.getErrorMessage().contains("Invalid credentials"),
-                "Expected error text mismatch to trigger screenshot capture"
+        loginPage.openLoginPage(ConfigReader.getBaseUrl());
+        loginPage.loginAs(testData.username(), testData.password());
+
+        AssertionHelper.assertContains(
+                loginPage.getErrorMessage(),
+                LoginError.LOCKED_OUT.message(),
+                testData.scenario()
         );
     }
 }
