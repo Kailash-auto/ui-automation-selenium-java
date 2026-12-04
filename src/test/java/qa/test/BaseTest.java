@@ -14,6 +14,7 @@ import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Optional;
 import org.testng.annotations.Parameters;
+import qa.BusinessPage.LoginPage;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -53,26 +54,6 @@ public class BaseTest {
         DRIVER.set(webDriver);
     }
 
- /*   @AfterMethod
-    public void tearDown(ITestResult result) throws IOException {
-        WebDriver currentDriver = getDriver();
-        try {
-            if (result.getStatus() == ITestResult.FAILURE && currentDriver != null) {
-                byte[] bytes = ((TakesScreenshot) currentDriver).getScreenshotAs(OutputType.BYTES);
-                Allure.attachment(
-                        "Failure Screenshot",
-                        "image/jpeg",
-                        new ByteArrayInputStream(bytes),
-                        AttachmentOptions.withFileExtension("jpg")
-                );
-            }
-        } finally {
-            if (currentDriver != null) {
-                currentDriver.quit();
-            }
-            DRIVER.remove();
-        }
-    }*/
 
     @AfterMethod
     public void tearDown() throws IOException {

@@ -1,30 +1,47 @@
 package qa.test;
 
+import io.qameta.allure.Description;
+import io.qameta.allure.Feature;
+import io.qameta.allure.Story;
+import org.testng.annotations.Test;
 import qa.BusinessPage.LoginPage;
 import qa.config.ConfigReader;
-import org.testng.Assert;
-import org.testng.annotations.Test;
+import qa.testdata.LoginTestData;
+import qa.utils.AssertionHelper;
 
-public class LoginPageTest extends BaseTest{
+@Feature("Authentication")
+@Story("User Login")
+public class LoginPageTest extends BaseTest {
 
     @Test
-    public void validUserCanLogin() {
+    @Description("Verifies that a valid user can log in and lands on the expected page")
+    public void verifyValidUserLogin() {
+        LoginTestData testData = LoginTestData.findScenario("Valid user login");
         LoginPage loginPage = new LoginPage(getDriver());
-        loginPage.openLoginPage(ConfigReader.getBaseUrl());
-        loginPage.loginAs("standard_user", "secret_sauce");
 
-        Assert.assertEquals(loginPage.getPageTitle(), "Products");
+        loginPage.openLoginPage(ConfigReader.getBaseUrl());
+        loginPage.loginAs(testData.username(), testData.password());
+
+        AssertionHelper.assertEquals(
+                loginPage.getPageTitle(),
+                testData.expectedTitle(),
+                testData.scenario()
+        );
     }
 
     @Test
-    public void lockedOutUserSeesError() throws InterruptedException {
+    @Description("Verifies that a locked-out user sees the expected error message")
+    public void verifyLockedOutUserLogin() {
+        LoginTestData testData = LoginTestData.findScenario("Locked out user login");
         LoginPage loginPage = new LoginPage(getDriver());
+
         loginPage.openLoginPage(ConfigReader.getBaseUrl());
-        loginPage.loginAs("locked_out_user", "secret_sauce");
+        loginPage.loginAs(testData.username(), testData.password());
 
-        Assert.assertTrue(
-                loginPage.getErrorMessage().contains("Sorry, this user has been locked out"));
-
+        AssertionHelper.assertContains(
+                loginPage.getErrorMessage(),
+                testData.expectedError(),
+                testData.scenario()
+        );
     }
 }
-
