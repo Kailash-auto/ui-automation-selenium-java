@@ -6,6 +6,9 @@ import java.util.Properties;
 
 public final class ConfigReader {
 
+    private ConfigReader() {
+    }
+
     private static final Properties PROPERTIES = new Properties();
 
     static {
@@ -20,8 +23,6 @@ public final class ConfigReader {
         }
     }
 
-    private ConfigReader() {
-    }
 
     public static String get(String key) {
         String systemOverride = System.getProperty(key);

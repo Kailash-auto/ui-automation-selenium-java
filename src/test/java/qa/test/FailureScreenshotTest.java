@@ -8,8 +8,8 @@ import io.qameta.allure.Story;
 import org.testng.annotations.Test;
 import qa.BusinessPage.LoginPage;
 import qa.config.ConfigReader;
-import qa.testdata.LoginError;
-import qa.testdata.LoginTestData;
+import qa.datasetup.LoginError;
+import qa.datasetup.LoginTestData;
 import qa.utils.AssertionHelper;
 
 @Feature("Authentication")

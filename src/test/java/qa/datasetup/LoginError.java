@@ -1,4 +1,4 @@
-package qa.testdata;
+package qa.datasetup;
 
 public enum LoginError {
     LOCKED_OUT("Sorry, this user has been locked out."),
